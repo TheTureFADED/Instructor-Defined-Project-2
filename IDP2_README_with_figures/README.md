@@ -349,21 +349,9 @@ Results can vary between runs and GPUs, especially without a fixed seed (Section
 
 ## 10. AI usage statement
 
-I used **Claude (Anthropic)** as an assistant during this project. All experiments were run by me in Google Colab, and I checked every number reported in this README against my own notebook outputs.
+I used Claude (Anthropic) as an assistant throughout this project. Claude helped me plan the work from the project handout, read my notebook outputs and turn the training logs and model summaries into tables, and debug the Transformer example: it helped identify the channels_last pooling issue and the single-channel LayerNorm problem, pointed to keras-io issue #1813, and suggested the channels_first fix and the Conv1D(64, 1) embedding experiment. It also recommended the experimental protocol (a fixed random seed, one change per run, repeated runs reported as mean ± std, and a persistence baseline), compiled the experiment log, drafted the structure and parts of the text of this README, produced the comparison charts from my logged results, and helped find the related work in Section 8.
 
-**What Claude helped with:**
-- **Planning:** explaining the project handout and suggesting a step-by-step plan and timeline.
-- **Analysing results:** reading my uploaded notebooks and extracting the training logs, model summaries and final metrics into tables.
-- **Debugging the Transformer:** helping identify the `channels_last` pooling issue and the single-channel LayerNorm problem, finding that the Keras page's printed outputs come from an older `channels_first` version, and pointing to keras-io issue #1813.
-- **Suggesting changes:** the `channels_first` fix (Run 3) and the `Conv1D(64, 1)` embedding (Runs 4, 4b).
-- **Experiment design:** recommending a fixed random seed, one change per run, repeated runs with mean ± std, and a persistence baseline (including its code).
-- **Documentation:** compiling the experiment log, drafting the structure and parts of the text of this README, and finding the related work in Section 8.
-
-**What I did myself:**
-- Ran all baseline and modified notebooks and made the code changes in Colab.
-- Decided which experiments to keep and how to interpret them.
-- Wrote the answers to the project questions in Section 7. <!-- only keep this line if true -->
-- <!-- add anything else you did -->
+All experiments were run in Google Colab, and every number reported here was checked against the saved notebook outputs. The baseline code comes from the official Keras examples by Theodoros Ntakouris (Transformer) and by Prabhanshu Attri, Yashika Sharma, Kristi Takach and Falak Shah (LSTM); my modifications are described in Sections 3–5.
 
 ---
 
