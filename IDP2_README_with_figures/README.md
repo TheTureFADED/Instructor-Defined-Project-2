@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # Instructor-defined Project 2
+=======
+## Instructor-defined Project 2
+>>>>>>> 4b116f99f9876280ddc40a7c0f56075654a6b80c
 ## Time Series Modelling with Deep Learning: Transformer Classification & LSTM Forecasting
 
 **Author:** Allan Zhang
