@@ -1,4 +1,4 @@
-# CMPE 401 – Instructor-defined Project 2
+# Instructor-defined Project 2
 ## Time Series Modelling with Deep Learning: Transformer Classification & LSTM Forecasting
 
 **Author:** Allan Zhang
