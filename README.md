@@ -1,14 +1,9 @@
-<<<<<<< HEAD
 # Instructor-defined Project 2
-=======
-## Instructor-defined Project 2
->>>>>>> 4b116f99f9876280ddc40a7c0f56075654a6b80c
 ## Time Series Modelling with Deep Learning: Transformer Classification & LSTM Forecasting
 
 **Author:** Allan Zhang
 **Repositories:**
-- Transformer classification (FordA): https://github.com/TheTureFADED/Timeseries-classification-with-a-Transformer-model
-- LSTM forecasting (Jena Climate): https://github.com/TheTureFADED/Timeseries-forecasting-for-weather-prediction
+This one in runs_modifications folder
 
 **Based on the official Keras examples:**
 - [Timeseries classification with a Transformer model](https://keras.io/examples/timeseries/timeseries_classification_transformer/) (Theodoros Ntakouris)
