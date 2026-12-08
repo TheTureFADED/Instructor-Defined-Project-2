@@ -2,6 +2,7 @@
 ## Time Series Modelling with Deep Learning: Classification using Transformer and Forecasting using LSTM
 
 **Author:** Allan Zhang
+
 **Repository:** [Instructor-Defined-Project-2](https://github.com/TheTureFADED/Instructor-Defined-Project-2)
 
 **Based on the official Keras examples:** [Timeseries classification with a Transformer model](https://keras.io/examples/timeseries/timeseries_classification_transformer/) (Theodoros Ntakouris) and [Timeseries forecasting for weather prediction](https://keras.io/examples/timeseries/timeseries_weather_forecasting/) (Prabhanshu Attri, Yashika Sharma, Kristi Takach, Falak Shah).
