@@ -68,7 +68,7 @@ FordA has only **1 feature per time step**, so each sample is **(500, 1)**.
 | Fixed (`channels_first`) | still broken | keeps all 500 values | the raw signal (+ constant) | ~85% (MLP does the work) |
 | + `Conv1D(64, 1)` embedding | works (64 features) | averages over 64 features | 500 values mixed by order-blind attention | ~75% |
 
-Full notes: [notes/sidenotes.md](notes/sidenotes.md).
+Full notes: [sidenotes.md](sidenotes.md).
 
 </details>
 
