@@ -26,18 +26,19 @@ The two models work differently. An LSTM reads the sequence one step at a time a
 
 ```
 ├── notebooks/
-│   ├── transformer/   # run1–2 (channels_last), run3 (channels_first), run4/4b (embedding)
-│   └── lstm/          # baseline_run1–5, L1–L4 (seed 42), M1–M4 (no seed)
+│   ├── transformer/   # run1–2 (channels_last), run3/3b (channels_first), run4/4b (embedding)
+│   └── lstm/          # baseline_run1–6, L1/L3/L4 (learning rate, seed 42), M1–M4 (no seed)
 ├── results/
+│   ├── all_runs.csv              # every run: change, seed, params, epochs, metric
 │   ├── lstm_lr_sweep_val_loss.png
 │   ├── lstm_baseline_variation.png
-│   └── lstm_loss/     # loss figure from each LSTM notebook
+│   └── lstm_loss/                # loss figure from each LSTM notebook
 ├── notes/
-│   └── sidenotes.md   # why pooling and LayerNorm fail in the Transformer
+│   └── sidenotes.md              # why pooling and LayerNorm fail in the Transformer
 └── README.md
 ```
 
-All notebooks run on Google Colab with a T4 GPU (Runtime → Change runtime type → T4 GPU → Run all). Two early notebooks are not used as results: one failed at `import keras` (no Keras on that kernel) and one stopped after epoch 1.
+Every notebook is saved **with its outputs** (model summary, training log, final evaluation and plots), so all results can be checked without re-running. Two early notebooks are not included: one failed at `import keras` (no Keras on that kernel) and one stopped after epoch 1.
 
 ---
 
@@ -68,7 +69,7 @@ FordA has only **1 feature per time step**, so each sample is **(500, 1)**.
 | Fixed (`channels_first`) | still broken | keeps all 500 values | the raw signal (+ constant) | ~85% (MLP does the work) |
 | + `Conv1D(64, 1)` embedding | works (64 features) | averages over 64 features | 500 values mixed by order-blind attention | ~75% |
 
-Full notes: [notes/sidenotes.md](notes/sidenotes.md).
+Full notes: [sidenotes.md](sidenotes.md).
 
 </details>
 
@@ -175,15 +176,39 @@ Later work adds an input projection and positional encodings to time-series Tran
 
 ---
 
-## 9. How to reproduce
+## 9. Usage and reproduction
 
-Open a notebook in Colab (`https://colab.research.google.com/github/TheTureFADED/Instructor-Defined-Project-2/blob/main/<path>.ipynb`), choose Runtime → Change runtime type → T4 GPU, then Runtime → Restart and run all. Both datasets download automatically. Check the model summary (output shapes and parameter count), the epoch log and the final `model.evaluate` output.
+**Requirements:** a Google account. Everything runs in Google Colab (Python, TensorFlow and Keras are pre-installed); no local setup is needed. Both datasets download automatically inside the notebooks.
 
-All runs used Google Colab's default runtime (Oct–Nov 2026) on a T4 GPU; exact library versions were not recorded. Results can vary between runs without a fixed seed (Sections 3 and 4).
+**Steps:**
+1. Open a notebook in Colab: `https://colab.research.google.com/github/TheTureFADED/Instructor-Defined-Project-2/blob/main/notebooks/<folder>/<name>.ipynb`
+2. Runtime → Change runtime type → **T4 GPU**. On CPU the Transformer takes about 20 minutes per epoch instead of 15 seconds.
+3. Runtime → **Restart session and run all**.
+4. Check the model summary (output shapes and parameter count), the epoch log and the final `model.evaluate` output against the tables above.
+
+| To reproduce | Notebook | Expected result | Time on T4 |
+|---|---|---|---|
+| Transformer, fixed baseline | `notebooks/transformer/run3_channels_first.ipynb` | ~84–85% test accuracy, 93,130 params | ~30 min |
+| Transformer, original bug | `notebooks/transformer/run1_channels_last.ipynb` | 51.59%, 29,258 params | ~10 min |
+| Transformer + embedding | `notebooks/transformer/run4_embed64.ipynb` | ~73–77% | ~20 min |
+| LSTM baseline (seed 42) | `notebooks/lstm/baseline_run6_seed42.ipynb` | 0.1317 val MSE | ~10 min |
+| LSTM best (seed 42) | `notebooks/lstm/L4_lr0.00005_ep20_seed42.ipynb` | 0.1060 val MSE | ~20 min |
+
+**Trained models:** model weights are not stored in this repository (they are small and quick to retrain). Each notebook trains its model from scratch; the seeded LSTM notebooks (seed 42) reproduce the reported numbers exactly on a Colab T4, while unseeded runs vary within the ranges shown in Sections 3–4.
+
+**Environment:** Google Colab default runtime (Oct–Nov 2026) on an NVIDIA T4 GPU; exact library versions were not recorded.
 
 ---
 
-## 10. AI usage statement
+## 10. Limitations and future work
+
+Some comparisons are not fully controlled: the hidden-size and dropout runs were made before the fixed seed was introduced and changed the learning rate or the number of epochs at the same time, so dropout on its own was not isolated. The LSTM was compared with the baseline and the published log but not with a simple persistence forecast ("temperature in 12 h = temperature now"), and the error was not converted to °C. Most settings were run once, so small differences should be read as trends rather than proof.
+
+Natural next steps are seeded runs of the remaining handout examples (dropout alone, two stacked LSTM layers, input length, batch size), more epochs at learning rate 0.00005 (the curve was still falling at epoch 20), and, for the Transformer, `channels_last` pooling after the embedding, a wider feed-forward layer and positional information, which address the likely causes of the embedding result.
+
+---
+
+## 11. AI usage statement
 
 I used Claude (Anthropic) as an assistant throughout this project. Claude helped me plan the work, search for project resources, detect and fix bugs, read my notebook outputs and turn the training logs and model summaries into tables. For the Transformer example, it helped identify the `channels_last` pooling issue and the single-channel LayerNorm problem, pointed to keras-io issue #1813, and suggested the `channels_first` fix and the `Conv1D(64, 1)` embedding experiment. It also recommended the experimental protocol (a fixed random seed, one change per run, repeated runs reported as mean ± std), compiled the experiment log, drafted the structure and parts of the text of this README, produced the comparison charts from my logged results, and helped find the related work in Section 8.
 
@@ -209,3 +234,7 @@ All experiments were run in Google Colab, and every number reported here was che
 - Wang, Z., Yan, W., & Oates, T. (2017). Time series classification from scratch with deep neural networks: A strong baseline. *IJCNN 2017*. https://arxiv.org/abs/1611.06455
 - Zeng, A., Chen, M., Zhang, L., & Xu, Q. (2023). Are Transformers Effective for Time Series Forecasting? *AAAI 2023*, 37(9), 11121–11128. https://doi.org/10.1609/aaai.v37i9.26317
 - Zerveas, G., Jayaraman, S., Patel, D., Bhamidipaty, A., & Eickhoff, C. (2021). A Transformer-based Framework for Multivariate Time Series Representation Learning. *KDD 2021*, 2114–2124. https://doi.org/10.1145/3447548.3467401
+
+---
+
+*The notebooks are modified versions of the official Keras examples (keras-io, Apache License 2.0); original authors are credited at the top of this README.*
