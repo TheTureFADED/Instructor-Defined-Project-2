@@ -4,7 +4,7 @@
 **Author:** Allan Zhang
 **Repository:** [Instructor-Defined-Project-2](https://github.com/TheTureFADED/Instructor-Defined-Project-2)
 
-**Based on the official Keras examples:** [Timeseries classification with a Transformer model](https://keras.io/examples/timeseries/timeseries_classification_transformer/) (Theodoros Ntakouris) and [Timeseries forecasting for weather prediction](https://keras.io/examples/timeseries/timeseries_weather_forecasting/) (Prabhanshu Attri, Yashika Sharma, Kristi Takach, Falak Shah). My work is the runs, the bug analysis, the modifications and the benchmark.
+**Based on the official Keras examples:** [Timeseries classification with a Transformer model](https://keras.io/examples/timeseries/timeseries_classification_transformer/) (Theodoros Ntakouris) and [Timeseries forecasting for weather prediction](https://keras.io/examples/timeseries/timeseries_weather_forecasting/) (Prabhanshu Attri, Yashika Sharma, Kristi Takach, Falak Shah).
 
 ---
 
@@ -32,6 +32,8 @@ The two models work differently. An LSTM reads the sequence one step at a time a
 │   ├── lstm_lr_sweep_val_loss.png
 │   ├── lstm_baseline_variation.png
 │   └── lstm_loss/     # loss figure from each LSTM notebook
+├── notes/
+│   └── sidenotes.md   # why pooling and LayerNorm fail in the Transformer
 └── README.md
 ```
 
@@ -51,6 +53,24 @@ All runs use the Keras settings (4 blocks, 4 heads, head size 256, `ff_dim=4`, M
 | Run 4 / Run 4b | + `Conv1D(64, 1)` embedding | 1,128,978 | 49 / 59 | **72.73% / 77.35%** | 0.535 / 0.508 |
 
 **Why the original code failed.** The page's code uses `GlobalAveragePooling1D(data_format="channels_last")`, but the model summary printed on the same page (pooling output `(None, 500)`, a Dense layer with 64,128 parameters, 93,130 in total) only matches `channels_first`; with `channels_last` the Dense layer has 256 parameters and the model 29,258. The outputs were therefore produced by an older version and not regenerated (also reported in [keras-io issue #1813](https://github.com/keras-team/keras-io/issues/1813)). `channels_last` averages over the 500 time steps, and since FordA series are normalized to mean ≈ 0, every sample becomes almost the same number: the loss stays at 0.693 = ln 2 and the model predicts one class (51.59%). In addition, LayerNorm over a single input channel always outputs a constant, so the attention blocks add almost nothing; the signal survives only through the residual connections, and with `channels_first` the MLP head effectively classifies the raw 500-step signal.
+
+<details><summary><b>Why the pooling and the LayerNorm fail (worked example)</b></summary>
+
+FordA has only **1 feature per time step**, so each sample is **(500, 1)**.
+
+**Pooling.** `GlobalAveragePooling1D` averages over one axis. `channels_last` averages over the **500 time steps**, giving 1 number per sample; `channels_first` treats the input as 500 channels × 1 step and averages over the size-1 axis, so all **500 values pass through**. Each FordA series is normalized to mean ≈ 0, so averaging over time gives ≈ 0 for every sample. For example, A = [2, −1, −3, 2] and B = [−2, 3, 1, −2] look completely different but both average to 0, so the classifier cannot tell them apart. It always predicts the more common class (51.59%), and the loss stays at 0.693 = ln 2.
+
+**LayerNorm.** LayerNorm normalizes each time step across its features: LN(x) = γ · (x − mean(x)) / std(x) + β. With 64 features the mean and std are meaningful, but with **1 feature** x − mean(x) = 0, so the output is always the learned constant β at every time step for every sample. In each block, the attention and feed-forward outputs pass through LayerNorm and become constants; the raw signal survives only through the residual connections (`res = x + inputs`). After 4 blocks the output is just the input plus a constant, so the Transformer part is effectively switched off.
+
+| Version | LayerNorm | Pooling | Classifier sees | Result |
+|---|---|---|---|---|
+| Keras code now (`channels_last`) | broken | averages over time | ≈ same number for every sample | 51.6% |
+| Fixed (`channels_first`) | still broken | keeps all 500 values | the raw signal (+ constant) | ~85% (MLP does the work) |
+| + `Conv1D(64, 1)` embedding | works (64 features) | averages over 64 features | 500 values mixed by order-blind attention | ~75% |
+
+Full notes: [notes/sidenotes.md](notes/sidenotes.md).
+
+</details>
 
 **Making attention work.** A `Conv1D(64, 1)` embedding before the blocks gives LayerNorm and attention real input, but it made the model worse (75.0% ± 3.3%), overfit, and much less stable (4.6 points between identical runs vs 0.9 for Run 3). Likely causes are 12× more parameters for ~3,600 samples, no position information, and settings tuned for the small model. On FordA, a simple model on the ordered raw signal is a strong baseline.
 
@@ -149,7 +169,7 @@ In the end, the improvements came from changing the hyperparameters: a smaller l
 
 ## 8. Related work
 
-The two models build on the LSTM (Hochreiter & Schmidhuber, 1997) and the Transformer (Vaswani et al., 2017). Layer Normalization (Ba et al., 2016) normalizes across the features of each position, which explains why it fails with a single input feature. FordA comes from the UCR archive (Dau et al., 2019). Simple deep baselines are strong on it (Wang et al., 2017; Ismail Fawaz et al., 2019): published accuracies are about 77% for an MLP and 91–97% for convolutional models (FCN, ResNet, LSTM-FCN; Karim et al., 2018). My best Transformer (84.8%) sits between them, consistent with it behaving mostly like an MLP on the raw signal.
+The two models build on the LSTM (Hochreiter & Schmidhuber, 1997) and the Transformer (Vaswani et al., 2017). Layer Normalization (Ba et al., 2016) normalizes across the features of each position, which explains why it fails with a single input feature. The dropout experiments follow Srivastava et al. (2014) and Gal & Ghahramani (2016) for dropout in recurrent networks. FordA comes from the UCR archive (Dau et al., 2019). Simple deep baselines are strong on it (Wang et al., 2017; Ismail Fawaz et al., 2019): published accuracies are about 77% for an MLP and 91–97% for convolutional models (FCN, ResNet, LSTM-FCN; Karim et al., 2018). My best Transformer (84.8%) sits between them, consistent with it behaving mostly like an MLP on the raw signal.
 
 Later work adds an input projection and positional encodings to time-series Transformers (Zerveas et al., 2021) or uses patches as tokens (Nie et al., 2023), and Zeng et al. (2023) show that self-attention partly loses order information, with simple linear models often beating Transformer forecasters, which supports my embedding result. Henderson et al. (2018) show that random seeds alone can mislead, and Karpathy (2019), the Google Deep Learning Tuning Playbook (Godbole et al., 2023) and Goodfellow et al. (2016, Ch. 11) recommend fixed seeds and one change at a time, the protocol used here.
 
@@ -165,7 +185,7 @@ All runs used Google Colab's default runtime (Oct–Nov 2026) on a T4 GPU; exact
 
 ## 10. AI usage statement
 
-I used Claude (Anthropic) as an assistant throughout this project. Claude helped me plan the work from the project resource searching, bug detection and fix, read my notebook outputs and turn the training logs and model summaries into tables, and debug the Transformer example: it helped identify the `channels_last` pooling issue and the single-channel LayerNorm problem, pointed to keras-io issue #1813, and suggested the `channels_first` fix and the `Conv1D(64, 1)` embedding experiment. It also recommended the experimental protocol (a fixed random seed, one change per run, repeated runs reported as mean ± std), compiled the experiment log, drafted the structure and parts of the text of this README, produced the comparison charts from my logged results, and helped find the related work in Section 8.
+I used Claude (Anthropic) as an assistant throughout this project. Claude helped me plan the work, search for project resources, detect and fix bugs, read my notebook outputs and turn the training logs and model summaries into tables. For the Transformer example, it helped identify the `channels_last` pooling issue and the single-channel LayerNorm problem, pointed to keras-io issue #1813, and suggested the `channels_first` fix and the `Conv1D(64, 1)` embedding experiment. It also recommended the experimental protocol (a fixed random seed, one change per run, repeated runs reported as mean ± std), compiled the experiment log, drafted the structure and parts of the text of this README, produced the comparison charts from my logged results, and helped find the related work in Section 8.
 
 All experiments were run in Google Colab, and every number reported here was checked against the saved notebook outputs.
 
