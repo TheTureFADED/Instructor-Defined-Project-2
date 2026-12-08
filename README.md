@@ -2,7 +2,6 @@
 ## Time Series Modelling with Deep Learning: Classification using Transformer and Forecasting using LSTM
 
 **Author:** Allan Zhang
-
 **Repository:** [Instructor-Defined-Project-2](https://github.com/TheTureFADED/Instructor-Defined-Project-2)
 
 **Based on the official Keras examples:** [Timeseries classification with a Transformer model](https://keras.io/examples/timeseries/timeseries_classification_transformer/) (Theodoros Ntakouris) and [Timeseries forecasting for weather prediction](https://keras.io/examples/timeseries/timeseries_weather_forecasting/) (Prabhanshu Attri, Yashika Sharma, Kristi Takach, Falak Shah).
@@ -70,7 +69,7 @@ FordA has only **1 feature per time step**, so each sample is **(500, 1)**.
 | Fixed (`channels_first`) | still broken | keeps all 500 values | the raw signal (+ constant) | ~85% (MLP does the work) |
 | + `Conv1D(64, 1)` embedding | works (64 features) | averages over 64 features | 500 values mixed by order-blind attention | ~75% |
 
-Full notes: [sidenotes.md](sidenotes.md).
+Full notes: [notes/sidenotes.md](notes/sidenotes.md).
 
 </details>
 
