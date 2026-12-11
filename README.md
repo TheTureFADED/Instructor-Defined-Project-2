@@ -12,7 +12,7 @@
 
 The Transformer code currently on the Keras page **does not train** (51.59% test accuracy, chance level), because its pooling layer was changed to `channels_last` after the published outputs were produced. With `channels_first` restored, I reproduced the published result: **84.8% ± 0.6%** over two runs (page: 84.32%). Adding an embedding so attention could actually work made the model worse (75.0% ± 3.3%).
 
-The LSTM baseline reproduces the published result (**0.1338 ± 0.0052** validation MSE over 6 runs; page: 0.1267) but overfits after epoch 2. Lowering the learning rate from 0.001 to 0.00005 and training for 20 epochs removed the overfitting and gave the best result, **0.1060** (−19.5% vs the seeded baseline). A bigger LSTM did not help.
+The LSTM baseline reproduces the published result (**0.1319 ± 0.0070** validation MSE over 7 runs; page: 0.1267) but overfits after epoch 2. Lowering the learning rate from 0.001 to 0.00005 and training for 20 epochs removed the overfitting and gave the best result, **0.1060** (−19.5% vs the seeded baseline). A bigger LSTM did not help.
 
 ---
 
@@ -27,7 +27,7 @@ The two models work differently. An LSTM reads the sequence one step at a time a
 ```
 ├── notebooks/
 │   ├── transformer/   # run1–2 (channels_last), run3/3b (channels_first), run4/4b (embedding)
-│   └── lstm/          # baseline_run1–6, L1/L3/L4 (learning rate, seed 42), M1–M4 (no seed)
+│   └── lstm/          # baseline_run1–5 and 7, L2 (baseline run 6, seed 42), L1/L3/L4 (learning rate, seed 42), M1–M4 (no seed)
 ├── results/
 │   ├── all_runs.csv              # every run: change, seed, params, epochs, metric
 │   ├── lstm_lr_sweep_val_loss.png
@@ -38,7 +38,7 @@ The two models work differently. An LSTM reads the sequence one step at a time a
 └── README.md
 ```
 
-Every notebook is saved **with its outputs** (model summary, training log, final evaluation and plots), so all results can be checked without re-running. Two early notebooks are not included: one failed at `import keras` (no Keras on that kernel) and one stopped after epoch 1.
+Every notebook is saved **with its outputs** (model summary, training log, final evaluation and plots), so all results can be checked without re-running. Two early notebooks in `notebooks/transformer/unused/` are not used as results: one failed at `import keras` (no Keras on that kernel) and one stopped after epoch 1.
 
 ---
 
@@ -81,12 +81,12 @@ Full notes: [notes/sidenotes.md](notes/sidenotes.md).
 
 The model is `Input → LSTM(32) → Dense(1)` (5,153 parameters), trained with Adam (lr 0.001), batch size 256, 10 epochs, MSE loss and early stopping (patience 5). The input is the past 720 raw steps sampled hourly (120 steps × 7 features), and the target is the temperature 12 hours later.
 
-| Run | 1 | 2 | 3 | 4 | 5 | 6 (seed 42) | **Mean ± std** | Keras page |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Best val MSE | 0.1261 | 0.1402 | 0.1320 | 0.1391 | 0.1340 | 0.1317 | **0.1338 ± 0.0052** | 0.1267 |
-| Best epoch | 10 | 2 | 2 | 2 | 2 | 10 | | 10 |
+| Run | 1 | 2 | 3 | 4 | 5 | 6 (seed 42) | 7 | **Mean ± std** | Keras page |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Best val MSE | 0.1261 | 0.1402 | 0.1320 | 0.1391 | 0.1340 | 0.1317 | 0.1203 | **0.1319 ± 0.0070** | 0.1267 |
+| Best epoch | 10 | 2 | 2 | 2 | 2 | 10 | 10 | | 10 |
 
-The published result (0.1267) lies inside my range of 0.126–0.140, so the baseline **reproduces**. In 4 of 6 runs the best validation loss is at epoch 2; after that, training loss keeps falling while validation loss rises, so **overfitting starts early**. Because identical code varies by up to 0.014 between runs, small differences in later experiments must be read with care. This contrast also separated the two Task 1 results: the LSTM varied randomly between runs, while the Transformer failed identically every time, which pointed to a structural bug rather than bad luck.
+The published result (0.1267) lies inside my range of 0.120–0.140, so the baseline **reproduces**. In 4 of 7 runs the best validation loss is at epoch 2; after that, training loss keeps falling while validation loss rises, so **overfitting starts early**. Because identical code varies by up to 0.020 between runs, small differences in later experiments must be read with care. This contrast also separated the two Task 1 results: the LSTM varied randomly between runs, while the Transformer failed identically every time, which pointed to a structural bug rather than bad luck.
 
 ![LSTM baseline variation](results/lstm_baseline_variation.png)
 
@@ -96,6 +96,7 @@ The published result (0.1267) lies inside my range of 0.126–0.140, so the base
 <tr><td align="center"><img src="results/lstm_loss/baseline_run1.png" width="300"><br><sub>Run 1 · best 0.1261</sub></td><td align="center"><img src="results/lstm_loss/baseline_run2.png" width="300"><br><sub>Run 2 · best 0.1402</sub></td></tr>
 <tr><td align="center"><img src="results/lstm_loss/baseline_run3.png" width="300"><br><sub>Run 3 · best 0.1320</sub></td><td align="center"><img src="results/lstm_loss/baseline_run4.png" width="300"><br><sub>Run 4 · best 0.1391</sub></td></tr>
 <tr><td align="center"><img src="results/lstm_loss/baseline_run5.png" width="300"><br><sub>Run 5 · best 0.1340</sub></td><td align="center"><img src="results/lstm_loss/L2_baseline_seed42.png" width="300"><br><sub>Run 6 (seed 42) · best 0.1317</sub></td></tr>
+<tr><td align="center"><img src="results/lstm_loss/baseline_run7.png" width="300"><br><sub>Run 7 · best 0.1203</sub></td></tr>
 </table>
 
 </details>
@@ -145,7 +146,7 @@ Hidden size and dropout:
 | Transformer (page code) | FordA | `channels_last` | 29,258 | test acc | 51.59% |
 | Transformer (fixed) | FordA | `channels_first` | 93,130 | test acc | **84.8% ± 0.6%** |
 | Transformer + embedding | FordA | `Conv1D(64,1)` | 1,128,978 | test acc | 75.0% ± 3.3% |
-| LSTM baseline | Jena | lr 0.001, 10 epochs | 5,153 | val MSE | 0.1338 ± 0.0052 |
+| LSTM baseline | Jena | lr 0.001, 10 epochs | 5,153 | val MSE | 0.1319 ± 0.0070 (7 runs) |
 | LSTM best | Jena | lr 0.00005, 20 epochs | 5,153 | val MSE | **0.1060** |
 
 The fixed Transformer reproduces the published accuracy, and the LSTM improves on the published validation loss by about 16% (0.1060 vs 0.1267). For the LSTM, the improvement came from the training settings (learning rate and epochs); in both models, a bigger architecture did not help.
@@ -191,7 +192,7 @@ Later work adds an input projection and positional encodings to time-series Tran
 | Transformer, fixed baseline | `notebooks/transformer/run3_channels_first.ipynb` | ~84–85% test accuracy, 93,130 params | ~30 min |
 | Transformer, original bug | `notebooks/transformer/run1_channels_last.ipynb` | 51.59%, 29,258 params | ~10 min |
 | Transformer + embedding | `notebooks/transformer/run4_embed64.ipynb` | ~73–77% | ~20 min |
-| LSTM baseline (seed 42) | `notebooks/lstm/baseline_run6_seed42.ipynb` | 0.1317 val MSE | ~10 min |
+| LSTM baseline (seed 42) | `notebooks/lstm/L2_baseline_seed42.ipynb` | 0.1317 val MSE | ~10 min |
 | LSTM best (seed 42) | `notebooks/lstm/L4_lr0.00005_ep20_seed42.ipynb` | 0.1060 val MSE | ~20 min |
 
 **Trained models:** model weights are not stored in this repository (they are small and quick to retrain). Each notebook trains its model from scratch; the seeded LSTM notebooks (seed 42) reproduce the reported numbers exactly on a Colab T4, while unseeded runs vary within the ranges shown in Sections 3–4.
@@ -210,7 +211,7 @@ Natural next steps are seeded runs of the remaining handout examples (dropout al
 
 ## 11. AI usage statement
 
-I used Claude (Anthropic) as an assistant throughout this project. Claude helped me plan the work, search for project resources, detect and fix bugs, read my notebook outputs and turn the training logs and model summaries into tables. For the Transformer example, it helped identify the `channels_last` pooling issue and the single-channel LayerNorm problem, pointed to keras-io issue #1813, and suggested the `channels_first` fix and the `Conv1D(64, 1)` embedding experiment. It also recommended the experimental protocol (a fixed random seed, one change per run, repeated runs reported as mean ± std), compiled the experiment log, drafted the structure and parts of the text of this README, produced the comparison charts from my logged results, and helped find the related work in Section 8.
+I used Claude (Anthropic) as an assistant throughout this project. Claude helped me plan the infrastructure, search for project resources, detect and fix bugs, read my notebook outputs and turn the training logs and model summaries into tables. For the Transformer example, it helped identify the `channels_last` pooling issue and the single-channel LayerNorm problem, pointed to keras-io issue #1813, and suggested the `channels_first` fix and the `Conv1D(64, 1)` embedding experiment. It also recommended the experimental protocol (a fixed random seed, one change per run, repeated runs reported as mean ± std), compiled the experiment log, drafted the structure and parts of the text of this README, produced the comparison charts from my logged results, and helped find the related work in Section 8.
 
 All experiments were run in Google Colab, and every number reported here was checked against the saved notebook outputs.
 

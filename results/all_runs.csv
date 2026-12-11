@@ -12,11 +12,12 @@ LSTM,Baseline 2,notebooks/lstm/baseline_run2.ipynb,none,none,5153,7,2,val_mse,0.
 LSTM,Baseline 3,notebooks/lstm/baseline_run3.ipynb,none,none,5153,7,2,val_mse,0.1320
 LSTM,Baseline 4,notebooks/lstm/baseline_run4.ipynb,none,none,5153,7,2,val_mse,0.1391
 LSTM,Baseline 5,notebooks/lstm/baseline_run5.ipynb,none,none,5153,7,2,val_mse,0.1340
-LSTM,Baseline 6,notebooks/lstm/baseline_run6_seed42.ipynb,none,42,5153,10,10,val_mse,0.1317
+LSTM,Baseline 6,notebooks/lstm/L2_baseline_seed42.ipynb,none,42,5153,10,10,val_mse,0.1317
+LSTM,Baseline 7,notebooks/lstm/baseline_run7.ipynb,none,none,5153,10,10,val_mse,0.1203
 LSTM,L1,notebooks/lstm/L1_lr0.005_seed42.ipynb,learning rate 0.005,42,5153,10,7,val_mse,0.1487
 LSTM,L3,notebooks/lstm/L3_lr0.00005_seed42.ipynb,learning rate 0.00005,42,5153,10,10,val_mse,0.1197
 LSTM,L4,notebooks/lstm/L4_lr0.00005_ep20_seed42.ipynb,learning rate 0.00005 + 20 epochs,42,5153,20,20,val_mse,0.1060
 LSTM,M1,notebooks/lstm/M1_lr0.01.ipynb,learning rate 0.01,none,5153,10,8,val_mse,0.2096
-LSTM,M2,notebooks/lstm/M2_units64_lr0.0005.ipynb,64 units + learning rate 0.0005,none,18497,7,2,val_mse,0.1256
-LSTM,M3,notebooks/lstm/M3_units128_lr0.0005.ipynb,128 units + learning rate 0.0005,none,69761,7,2,val_mse,0.1397
+LSTM,M2,notebooks/lstm/M2_hl64_lr0.0005.ipynb,64 units + learning rate 0.0005,none,18497,7,2,val_mse,0.1256
+LSTM,M3,notebooks/lstm/M3_hl128_lr0.0005.ipynb,128 units + learning rate 0.0005,none,69761,7,2,val_mse,0.1397
 LSTM,M4,notebooks/lstm/M4_dropout0.2_ep20.ipynb,dropout 0.2 + 20 epochs,none,5153,20,19,val_mse,0.1098
